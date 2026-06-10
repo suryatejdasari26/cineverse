@@ -1,0 +1,609 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineVerse – Discover Movies & TV Shows</title>
+  <meta name="description" content="CineVerse.com – Your ultimate movie discovery platform. Find trending movies, OTT availability, ratings, and more. Netflix meets IMDb.">
+  <meta name="keywords" content="movies, TV shows, streaming, OTT, Netflix, Prime Video, TMDB, movie discovery">
+  <meta name="theme-color" content="#e50914">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:title" content="CineVerse – Movie Discovery Platform">
+  <meta property="og:description" content="Discover movies, OTT availability, ratings and more">
+  <meta property="og:type" content="website">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Page Loader -->
+<div id="page-loader">
+  <div class="loader-logo">CINEVERSE.COM</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Back to Top -->
+<button id="back-to-top" title="Back to top" aria-label="Back to top">
+  <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+  </svg>
+</button>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar" role="navigation" aria-label="Main navigation">
+  <a href="#" class="nav-logo" onclick="navigateTo('home');return false">CINEVERSE.COM</a>
+
+  <div class="nav-links">
+    <a href="#" class="nav-link active" data-page="home" onclick="navigateTo('home');return false">Home</a>
+    <a href="#" class="nav-link" data-page="search" onclick="navigateTo('search');return false">Discover</a>
+    <a href="#" class="nav-link" onclick="navigateTo('search',{query:''});document.getElementById('search-page-input').focus();return false">Movies</a>
+    <a href="#" class="nav-link" onclick="navigateTo('search',{query:'anime'});return false">Anime</a>
+    <a href="#" class="nav-link" data-page="profile" onclick="navigateTo('profile');return false">My List</a>
+  </div>
+
+  <div class="nav-right">
+    <!-- Search button -->
+    <button class="nav-search-btn" id="nav-search-btn" title="Search" aria-label="Open search">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </button>
+    <!-- Theme toggle -->
+    <button class="theme-toggle" id="theme-toggle" title="Toggle theme" aria-label="Toggle dark/light mode">🌙</button>
+    <!-- User Nav -->
+    <div id="nav-user">
+      <button class="nav-user-btn" onclick="navigateTo('auth')">Sign In</button>
+    </div>
+    <!-- Hamburger -->
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#" class="mobile-nav-link" onclick="navigateTo('home');closeMobileNav();return false">🏠 Home</a>
+  <a href="#" class="mobile-nav-link" onclick="navigateTo('search');closeMobileNav();return false">🔍 Discover</a>
+  <a href="#" class="mobile-nav-link" onclick="navigateTo('profile');closeMobileNav();return false">👤 Profile</a>
+  <a href="#" class="mobile-nav-link" onclick="navigateTo('auth');closeMobileNav();return false">🔑 Sign In</a>
+</div>
+
+<!-- Search Overlay -->
+<div id="search-overlay" role="dialog" aria-label="Search">
+  <div class="search-box">
+    <div class="search-input-wrap">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" id="main-search-input" placeholder="Search movies, actors, directors..." autocomplete="off" aria-label="Search movies">
+      <button class="search-close" id="search-close" aria-label="Close search">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="search-suggestions" id="search-suggestions"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <span style="font-size:0.8rem;color:var(--text-muted)">Trending:</span>
+      <button onclick="doSearch('Avengers')" style="font-size:0.8rem;color:var(--accent-blue);padding:2px 8px;border:1px solid rgba(0,212,255,0.3);border-radius:10px;background:rgba(0,212,255,0.05)">Avengers</button>
+      <button onclick="doSearch('Inception')" style="font-size:0.8rem;color:var(--accent-blue);padding:2px 8px;border:1px solid rgba(0,212,255,0.3);border-radius:10px;background:rgba(0,212,255,0.05)">Inception</button>
+      <button onclick="doSearch('RRR')" style="font-size:0.8rem;color:var(--accent-blue);padding:2px 8px;border:1px solid rgba(0,212,255,0.3);border-radius:10px;background:rgba(0,212,255,0.05)">RRR</button>
+      <button onclick="doSearch('Interstellar')" style="font-size:0.8rem;color:var(--accent-blue);padding:2px 8px;border:1px solid rgba(0,212,255,0.3);border-radius:10px;background:rgba(0,212,255,0.05)">Interstellar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGES WRAPPER ===== -->
+<div id="pages-container">
+
+  <!-- HOME PAGE -->
+  <div id="home-page" class="page active">
+    <!-- Hero Section -->
+    <section id="hero" aria-label="Featured movies">
+      <div id="hero-slides"></div>
+      <div class="scroll-indicator">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+        <span>Scroll</span>
+      </div>
+      <div id="hero-indicators" class="hero-indicators"></div>
+    </section>
+
+    <!-- Trending -->
+    <section class="section fade-in-up" id="trending-section">
+      <div class="section-header">
+        <h2 class="section-title">🔥 Trending Now</h2>
+        <a href="#" class="section-link" onclick="navigateTo('search');return false">See All <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="display:inline"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="carousel-wrapper" id="trending-wrap">
+        <button class="carousel-arrow carousel-prev" aria-label="Previous">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="movies-grid" id="trending-grid">
+          <!-- Skeletons while loading -->
+          <div class="skeleton-card"><div class="skeleton skeleton-poster"></div><div class="skeleton skeleton-text" style="margin:8px 12px;width:80%"></div><div class="skeleton skeleton-text" style="margin:4px 12px;width:50%"></div></div>
+          <div class="skeleton-card"><div class="skeleton skeleton-poster"></div><div class="skeleton skeleton-text" style="margin:8px 12px;width:80%"></div><div class="skeleton skeleton-text" style="margin:4px 12px;width:50%"></div></div>
+          <div class="skeleton-card"><div class="skeleton skeleton-poster"></div><div class="skeleton skeleton-text" style="margin:8px 12px;width:80%"></div><div class="skeleton skeleton-text" style="margin:4px 12px;width:50%"></div></div>
+        </div>
+        <button class="carousel-arrow carousel-next" aria-label="Next">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- Now Playing -->
+    <section class="section fade-in-up">
+      <div class="section-header">
+        <h2 class="section-title">🎬 Now Playing</h2>
+        <a href="#" class="section-link" onclick="navigateTo('search');return false">See All <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="display:inline"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="carousel-wrapper" id="now-playing-wrap">
+        <button class="carousel-arrow carousel-prev" aria-label="Previous"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+        <div class="movies-grid" id="now-playing-grid"></div>
+        <button class="carousel-arrow carousel-next" aria-label="Next"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- Upcoming -->
+    <section class="section fade-in-up">
+      <div class="section-header">
+        <h2 class="section-title">📅 Coming Soon</h2>
+        <a href="#" class="section-link" onclick="navigateTo('search');return false">See All <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="display:inline"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="carousel-wrapper" id="upcoming-wrap">
+        <button class="carousel-arrow carousel-prev" aria-label="Previous"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+        <div class="movies-grid" id="upcoming-grid"></div>
+        <button class="carousel-arrow carousel-next" aria-label="Next"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- Top Rated -->
+    <section class="section fade-in-up">
+      <div class="section-header">
+        <h2 class="section-title">⭐ Top Rated</h2>
+        <a href="#" class="section-link" onclick="navigateTo('search');return false">See All <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="display:inline"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="carousel-wrapper" id="top-rated-wrap">
+        <button class="carousel-arrow carousel-prev" aria-label="Previous"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+        <div class="movies-grid" id="top-rated-grid"></div>
+        <button class="carousel-arrow carousel-next" aria-label="Next"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- Popular on OTT -->
+    <section class="section fade-in-up">
+      <div class="section-header">
+        <h2 class="section-title">📺 Popular on OTT</h2>
+      </div>
+      <div class="ott-filter-row" id="ott-filter-row">
+        <button class="ott-pill active" data-ott="all" onclick="filterOTT('all',this)">All Platforms</button>
+        <button class="ott-pill" data-ott="8" onclick="filterOTT('8',this)">Netflix</button>
+        <button class="ott-pill" data-ott="9" onclick="filterOTT('9',this)">Prime Video</button>
+        <button class="ott-pill" data-ott="337" onclick="filterOTT('337',this)">Disney+</button>
+        <button class="ott-pill" data-ott="350" onclick="filterOTT('350',this)">Apple TV+</button>
+        <button class="ott-pill" data-ott="15" onclick="filterOTT('15',this)">Hulu</button>
+        <button class="ott-pill" data-ott="384" onclick="filterOTT('384',this)">HBO Max</button>
+        <button class="ott-pill" data-ott="3" onclick="filterOTT('3',this)">🎬 Google TV</button>
+        <button class="ott-pill" data-ott="531" onclick="filterOTT('531',this)">Paramount+</button>
+        <button class="ott-pill" data-ott="283" onclick="filterOTT('283',this)">Crunchyroll</button>
+        <button class="ott-pill" data-ott="122" onclick="filterOTT('122',this)">JioHotstar</button>
+        <button class="ott-pill" data-ott="237" onclick="filterOTT('237',this)">Sony LIV</button>
+        <button class="ott-pill" data-ott="232" onclick="filterOTT('232',this)">Zee5</button>
+      </div>
+      <div class="carousel-wrapper" id="popular-wrap">
+        <button class="carousel-arrow carousel-prev" aria-label="Previous"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+        <div class="movies-grid" id="popular-grid"></div>
+        <button class="carousel-arrow carousel-next" aria-label="Next"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- SEARCH / DISCOVER PAGE -->
+  <div id="search-page" class="page">
+    <div style="padding:90px 5% 20px">
+      <h1 style="font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;margin-bottom:20px">Discover Movies</h1>
+      <div class="search-input-wrap" style="max-width:600px;margin-bottom:0">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" id="search-page-input" placeholder="Search movies, actors, directors..." autocomplete="off" aria-label="Search" style="flex:1;background:none;border:none;outline:none;color:var(--text-primary);font-size:1rem;padding:14px 0">
+      </div>
+    </div>
+
+    <div class="search-page-layout">
+      <!-- Filters sidebar -->
+      <aside class="filter-sidebar" id="filter-sidebar">
+        <div class="filter-section-title">Genre</div>
+        <div class="genre-chips" id="genre-chips"></div>
+
+        <hr class="filter-divider">
+
+        <div class="filter-section-title">Language</div>
+        <select class="filter-input" id="lang-filter" onchange="activeFilters.language=this.value;applyFilters()">
+          <option value="">All Languages</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="ta">Tamil</option>
+          <option value="te">Telugu</option>
+          <option value="ml">Malayalam</option>
+          <option value="kn">Kannada</option>
+          <option value="mr">Marathi</option>
+          <option value="bn">Bengali</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="fr">French</option>
+          <option value="es">Spanish</option>
+          <option value="de">German</option>
+          <option value="zh">Chinese</option>
+        </select>
+
+        <hr class="filter-divider">
+
+        <div class="filter-section-title">Min. Rating</div>
+        <input type="range" class="range-input" min="0" max="9" step="0.5" value="0" id="rating-filter"
+          oninput="activeFilters.ratingMin=parseFloat(this.value);document.getElementById('rating-val').textContent=this.value+'+';applyFilters()">
+        <div class="range-labels"><span id="rating-val">Any Rating</span><span>10</span></div>
+
+        <hr class="filter-divider">
+
+        <div class="filter-section-title">Release Year</div>
+        <div style="display:flex;gap:8px">
+          <input type="number" class="filter-input" placeholder="From" min="1900" max="2030" value="1900" id="year-from"
+            onchange="activeFilters.yearMin=parseInt(this.value)||1900;applyFilters()" style="width:50%">
+          <input type="number" class="filter-input" placeholder="To" min="1900" max="2030" id="year-to"
+            onchange="activeFilters.yearMax=parseInt(this.value)||2030;applyFilters()" style="width:50%">
+        </div>
+
+        <hr class="filter-divider">
+
+        <div class="filter-section-title">Sort By</div>
+        <select class="filter-input" id="sort-filter" onchange="activeFilters.sortBy=this.value;applyFilters()">
+          <option value="popularity.desc">Most Popular</option>
+          <option value="vote_average.desc">Highest Rated</option>
+          <option value="release_date.desc">Latest Release</option>
+          <option value="revenue.desc">Highest Revenue</option>
+          <option value="primary_release_date.asc">Oldest First</option>
+        </select>
+
+        <hr class="filter-divider">
+
+        <button class="btn-primary" style="width:100%;margin-top:4px" onclick="resetFilters()">Reset Filters</button>
+      </aside>
+
+      <!-- Results area -->
+      <main>
+        <div class="search-results-header">
+          <div class="results-count" id="results-count">Loading movies...</div>
+        </div>
+        <div class="movies-grid-vertical" id="search-results-grid"></div>
+        <div id="scroll-sentinel" style="height:60px;display:flex;align-items:center;justify-content:center">
+          <div id="load-more-spinner" style="display:none">
+            <svg class="spin" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color:var(--text-muted)">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div id="detail-page" class="page" style="padding-top:70px"></div>
+
+  <!-- AUTH PAGE -->
+  <div id="auth-page" class="page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">CINEVERSE.COM</div>
+        <p class="auth-subtitle">Your premium movie discovery platform</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+          <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <!-- Login form -->
+        <div id="login-form">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="login-email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="login-password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button class="auth-btn" onclick="handleLogin()">Sign In</button>
+          <p class="auth-divider">or</p>
+          <p style="text-align:center;font-size:0.8rem;color:var(--text-muted)">Don't have an account? <button onclick="switchAuthTab('register')" style="color:var(--accent-red);font-weight:600">Register</button></p>
+        </div>
+
+        <!-- Register form -->
+        <div id="register-form" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="reg-name" placeholder="John Doe" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="reg-email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="reg-password" placeholder="Min. 6 characters" autocomplete="new-password">
+          </div>
+          <button class="auth-btn" onclick="handleRegister()">Create Account</button>
+          <p class="auth-divider">or</p>
+          <p style="text-align:center;font-size:0.8rem;color:var(--text-muted)">Already have an account? <button onclick="switchAuthTab('login')" style="color:var(--accent-red);font-weight:600">Sign In</button></p>
+        </div>
+
+        <p style="text-align:center;margin-top:20px;font-size:0.72rem;color:var(--text-muted)">
+          ⚡ All data stored locally on your device. No servers, no tracking.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div id="profile-page" class="page"></div>
+
+</div> <!-- /pages-container -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">CINEVERSE.COM</div>
+      <p class="footer-desc">Your ultimate movie discovery platform. Find trending movies, check OTT availability, read reviews, and build your personal watchlist.</p>
+    </div>
+    <div>
+      <div class="footer-title">Discover</div>
+      <div class="footer-links">
+        <a href="#" class="footer-link" onclick="navigateTo('home');return false">Home</a>
+        <a href="#" class="footer-link" onclick="navigateTo('search');return false">Movies</a>
+        <a href="#" class="footer-link" onclick="navigateTo('search',{query:'anime'});return false">Anime</a>
+        <a href="#" class="footer-link" onclick="navigateTo('search',{query:'bollywood'});return false">Bollywood</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">Platforms</div>
+      <div class="footer-links">
+        <a href="https://netflix.com" target="_blank" class="footer-link">Netflix</a>
+        <a href="https://primevideo.com" target="_blank" class="footer-link">Prime Video</a>
+        <a href="https://disneyplus.com" target="_blank" class="footer-link">Disney+</a>
+        <a href="https://tv.apple.com" target="_blank" class="footer-link">Apple TV+</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">Account</div>
+      <div class="footer-links">
+        <a href="#" class="footer-link" onclick="navigateTo('profile');return false">My Profile</a>
+        <a href="#" class="footer-link" onclick="navigateTo('profile');return false">Watchlist</a>
+        <a href="#" class="footer-link" onclick="navigateTo('profile');return false">Favorites</a>
+        <a href="#" class="footer-link" onclick="navigateTo('auth');return false">Sign In</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 CineVerse. Movie data powered by <a href="https://www.themoviedb.org" target="_blank" style="color:var(--accent-gold)">TMDb</a> & <a href="https://www.omdbapi.com" target="_blank" style="color:var(--accent-gold)">OMDb</a>.</p>
+    <p class="footer-copy" style="font-size:0.72rem">Built with ❤️ — All data fetched live from APIs</p>
+  </div>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ============================================================
+// CineVerse - Main Initialization
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', async () => {
+
+  // —— Theme ——
+  Theme.set(Theme.get());
+  const themeBtn = document.getElementById('theme-toggle');
+  themeBtn.textContent = Theme.get() === 'dark' ? '🌙' : '☀️';
+  themeBtn.addEventListener('click', () => {
+    const t = Theme.toggle();
+    themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+    if (typeof showToast === 'function') {
+      showToast(t === 'dark' ? 'Dark mode enabled' : 'Light mode enabled', 'info', 1500);
+    }
+  });
+
+  // —— Navbar scroll effect ——
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+    document.getElementById('back-to-top').classList.toggle('show', window.scrollY > 400);
+  }, { passive: true });
+
+  document.getElementById('back-to-top').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // —— Hamburger menu ——
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobile-nav');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileNav.classList.toggle('open');
+  });
+
+  // —— Search Overlay ——
+  const searchOverlay = document.getElementById('search-overlay');
+  const searchInput = document.getElementById('main-search-input');
+  const suggestions = document.getElementById('search-suggestions');
+
+  document.getElementById('nav-search-btn').addEventListener('click', openSearch);
+  document.getElementById('search-close').addEventListener('click', closeSearch);
+  searchOverlay.addEventListener('click', (e) => { if (e.target === searchOverlay) closeSearch(); });
+
+  function openSearch() {
+    searchOverlay.classList.add('open');
+    document.body.classList.add('no-scroll');
+    setTimeout(() => searchInput.focus(), 100);
+  }
+  function closeSearch() {
+    searchOverlay.classList.remove('open');
+    document.body.classList.remove('no-scroll');
+    suggestions.classList.remove('show');
+    suggestions.innerHTML = '';
+  }
+
+  // Debounced search suggestions
+  const debouncedSuggest = debounce(async (q) => {
+    if (!q.trim()) { suggestions.classList.remove('show'); return; }
+    const data = await TMDB.search(q);
+    const results = (data?.results || []).filter(r => r.media_type !== 'person').slice(0, 8);
+    if (!results.length) { suggestions.classList.remove('show'); return; }
+    suggestions.innerHTML = results.map(m => {
+      const poster = IMG.poster(m.poster_path, 'w92');
+      const title = m.title || m.name;
+      const year = formatYear(m.release_date || m.first_air_date);
+      const rating = m.vote_average?.toFixed(1);
+      return `
+        <div class="suggestion-item clickable" onclick="closeSearch();navigateToDetail(${m.id})">
+          ${poster ? `<img class="suggestion-poster" src="${poster}" alt="${title}">` : '<div class="suggestion-poster" style="background:var(--bg-primary);display:flex;align-items:center;justify-content:center">🎬</div>'}
+          <div class="suggestion-info">
+            <div class="suggestion-title">${title}</div>
+            <div class="suggestion-meta">${year}${rating ? ` · ⭐ ${rating}` : ''}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    suggestions.classList.add('show');
+  }, 350);
+
+  searchInput.addEventListener('input', (e) => debouncedSuggest(e.target.value));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchInput.value.trim()) {
+      closeSearch();
+      doSearch(searchInput.value.trim());
+    }
+    if (e.key === 'Escape') closeSearch();
+  });
+
+  // —— Page search input ——
+  const pageSearchInput = document.getElementById('search-page-input');
+  if (pageSearchInput) {
+    const debouncedPageSearch = debounce((q) => performSearch(q), 500);
+    pageSearchInput.addEventListener('input', (e) => {
+      debouncedPageSearch(e.target.value);
+    });
+    pageSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') performSearch(e.target.value);
+    });
+  }
+
+  // —— Keyboard shortcuts ——
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !['INPUT','TEXTAREA'].includes(e.target.tagName)) {
+      e.preventDefault(); openSearch();
+    }
+    if (e.key === 'Escape') closeSearch();
+  });
+
+  // —— Auth toggle ——
+  document.getElementById('login-password')?.addEventListener('keydown', e => { if(e.key==='Enter') handleLogin(); });
+  document.getElementById('reg-password')?.addEventListener('keydown', e => { if(e.key==='Enter') handleRegister(); });
+
+  // —— Init Views & Data Load ——
+  if (typeof updateNavUser === 'function') updateNavUser();
+  if (typeof initSearchPage === 'function') initSearchPage();
+  if (typeof initInfiniteScroll === 'function') initInfiniteScroll();
+
+  if (typeof loadHomePage === 'function') {
+    await loadHomePage();
+  }
+
+  // —— Hide loader ——
+  setTimeout(() => {
+    const loader = document.getElementById('page-loader');
+    if (loader) loader.classList.add('hidden');
+  }, 800);
+});
+
+// —— Global helpers ——
+function doSearch(query) {
+  if (typeof navigateTo === 'function') navigateTo('search', { query });
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function closeMobileNav() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobile-nav').classList.remove('open');
+}
+
+async function filterOTT(ottId, btn) {
+  document.querySelectorAll('.ott-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('popular-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (typeof renderSkeletons === 'function') renderSkeletons(grid, 8);
+
+  let data;
+  if (ottId === 'all') {
+    data = await TMDB.popular();
+  } else {
+    data = await TMDB.discover({ with_watch_providers: ottId, watch_region: 'IN', sort_by: 'popularity.desc' });
+  }
+  grid.innerHTML = '';
+  if (data?.results && typeof createMovieCard === 'function') {
+    data.results.forEach(m => grid.appendChild(createMovieCard(m)));
+  }
+  
+  const wrap = document.getElementById('popular-wrap');
+  if (wrap) {
+    wrap.querySelector('.carousel-prev')?.addEventListener('click', () => grid.scrollBy({ left: -600, behavior: 'smooth' }));
+    wrap.querySelector('.carousel-next')?.addEventListener('click', () => grid.scrollBy({ left: 600, behavior: 'smooth' }));
+  }
+}
+
+function resetFilters() {
+  if (typeof activeFilters !== 'undefined') {
+    activeFilters = { genres: [], language: '', yearMin: 1900, yearMax: new Date().getFullYear() + 2, ratingMin: 0, runtime: '', sortBy: 'popularity.desc' };
+  }
+  document.getElementById('genre-chips')?.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+  if (document.getElementById('lang-filter')) document.getElementById('lang-filter').value = '';
+  if (document.getElementById('rating-filter')) document.getElementById('rating-filter').value = 0;
+  if (document.getElementById('rating-val')) document.getElementById('rating-val').textContent = 'Any Rating';
+  if (document.getElementById('sort-filter')) document.getElementById('sort-filter').value = 'popularity.desc';
+  if (typeof loadDiscoverMovies === 'function') loadDiscoverMovies();
+}
+</script>
+</body>
+</html>
